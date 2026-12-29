@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
-import localFont from "next/font/local";
+import { Ysabeau } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 import { siteOrigin } from "@/lib/routes";
 import "./globals.css";
 
-const GeistDot = localFont({
-  src: "../fonts/GeistPixel-Circle.woff2",
-  variable: "--font-geist-dot",
-  weight: "500",
-});
+const Display = Ysabeau({ subsets: ["latin"], variable: "--font-ysabeau" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
@@ -24,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${GeistDot.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${Display.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>

@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#16204a">
   <style>@media (prefers-color-scheme: dark) { circle { fill: #fff } }</style>
-  <circle cx="9.19" cy="4.62" r="2.84"/>
-  <circle cx="15.5" cy="4.62" r="2.84"/>
-  <circle cx="21.8" cy="4.62" r="2.84"/>
-  <circle cx="28.1" cy="4.62" r="2.84"/>
-  <circle cx="9.19" cy="10.93" r="2.84"/>
-  <circle cx="28.1" cy="10.93" r="2.84"/>
-  <circle cx="9.19" cy="17.23" r="2.84"/>
-  <circle cx="28.1" cy="17.23" r="2.84"/>
-  <circle cx="6.55" cy="24.67" r="5.55"/>
-  <circle cx="25.45" cy="24.67" r="5.55"/>
+  <circle cx="16.16" cy="4.6" r="3.85"/>
+  <circle cx="10.47" cy="10.28" r="3.53"/>
+  <circle cx="4.79" cy="15.96" r="2.23"/>
+  <circle cx="21.84" cy="10.28" r="2.8"/>
+  <circle cx="16.16" cy="15.96" r="3.9"/>
+  <circle cx="10.47" cy="21.64" r="3.42"/>
+  <circle cx="27.52" cy="15.96" r="1.91"/>
+  <circle cx="21.84" cy="21.64" r="2.93"/>
+  <circle cx="16.16" cy="27.32" r="3.93"/>
 </svg>

@@ -46,18 +46,32 @@ const PITCH = 9;
 const REACH = 1.36;
 const LOOP = STEPS * STEP_SECONDS;
 
+type Dab = { x: number; y: number; d: number; r: number; turn: number; color: string };
+
+const PAINT = ["#14465a", "#34709a", "#6a7fcf", "#a08fd9", "#e58aa6"];
+/** The same paint, thinned with white, for models that are not out yet. */
+const THINNED = ["#c3d3dc", "#c9d8e6", "#d6dcf3", "#e4dff5", "#f8dfe6"];
+
 const DISCS = MODELS.map((m) => {
   const R = m.across / 2;
+  const palette = m.available ? PAINT : THINNED;
   const span = Math.ceil(R * REACH);
-  const dots: { x: number; y: number; d: number; r: number }[] = [];
+  const dabs: Dab[] = [];
   for (let j = -Math.ceil(span / 0.866); j <= Math.ceil(span / 0.866); j++) {
     for (let i = -span - 1; i <= span; i++) {
       const x = i + (j % 2 ? 0.5 : 0);
       const y = j * 0.866;
       const d = Math.hypot(x, y) / R;
       if (d > REACH) continue;
-      const side = 0.72 + 0.28 * Math.min(1, Math.max(0, (x / R + 0.7) / 1.1));
-      dots.push({ x, y, d, r: d > 1 ? 0 : 0.45 * Math.min(1, (1 - d) * 3 + 0.35) * side });
+      const grain = Math.abs(Math.sin(i * 12.99 + j * 78.23) * 43758.5) % 1;
+      dabs.push({
+        x: x + (grain - 0.5) * 0.7,
+        y: y + (((grain * 7) % 1) - 0.5) * 0.7,
+        d,
+        r: d > 1 ? 0 : 0.62 * Math.min(1, (1 - d) * 3 + 0.4),
+        turn: Math.atan2(y, x) + Math.PI / 2 + (grain - 0.5) * 0.9,
+        color: palette[Math.max(0, Math.min(4, Math.floor((0.5 - y / R / 2.4 + (grain - 0.5) * 0.55) * 5)))],
+      });
     }
   }
   const onsets = new Map<number, number>();
@@ -66,7 +80,7 @@ const DISCS = MODELS.map((m) => {
     onsets.set(n.step, Math.max(onsets.get(n.step) ?? 0, n.velocity / 100));
   }
   return {
-    dots,
+    dabs,
     size: m.across * REACH * PITCH,
     hits: [...onsets].map(([step, force]) => ({ time: step * STEP_SECONDS, force })),
   };
@@ -76,7 +90,7 @@ const DISCS = MODELS.map((m) => {
 function drawDisc(canvas: HTMLCanvasElement, index: number, time: number | null, gain: number) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const { dots, size, hits } = DISCS[index];
+  const { dabs, size, hits } = DISCS[index];
   const { available, across } = MODELS[index];
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const px = Math.round(size * dpr);
@@ -92,38 +106,33 @@ function drawDisc(canvas: HTMLCanvasElement, index: number, time: number | null,
       if (age >= 0 && age < 1.3) live.push({ age, force: h.force * gain });
     }
   }
-  const waves: { x: number; y: number; r: number; a: number }[] = [];
-  ctx.fillStyle = available ? "#000" : "#d4d4d4";
-  ctx.beginPath();
-  for (const dot of dots) {
+  for (const dab of dabs) {
     let wave = 0;
     let kick = 0;
     for (const { age, force } of live) {
-      const front = (dot.d - age * 1.25) * 6;
+      const front = (dab.d - age * 1.25) * 6;
       wave += force * Math.exp(-front * front) * Math.exp(-age * 1.7);
-      kick += force * Math.exp(-age * 6) * Math.max(0, 1 - dot.d);
+      kick += force * Math.exp(-age * 6) * Math.max(0, 1 - dab.d);
     }
     const lift = Math.min(1, wave + kick * 0.7);
     // Outside the disc only the passing ring is visible.
-    const r = dot.d > 1 ? 0.34 * lift : dot.r * (1 - 0.18 * gain * (1 - lift)) + 0.1 * lift;
-    if (lift > 0.06) waves.push({ x: dot.x, y: dot.y, r, a: Math.min(1, lift * 1.15) });
-    if (dot.d <= 1) {
-      ctx.moveTo(dot.x + r, dot.y);
-      ctx.arc(dot.x, dot.y, r, 0, Math.PI * 2);
-    }
-  }
-  ctx.fill();
-  ctx.fillStyle = available ? "#e5261f" : "#000";
-  for (const w of waves) {
-    ctx.globalAlpha = w.a;
+    const r = dab.d > 1 ? 0.5 * lift : dab.r * (1 - 0.14 * gain * (1 - lift)) + 0.16 * lift;
+    if (r < 0.04) continue;
+    ctx.globalAlpha = dab.d > 1 ? lift : 0.9;
+    ctx.fillStyle = dab.color;
     ctx.beginPath();
-    ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+    ctx.ellipse(dab.x, dab.y, r * (1.35 + 0.7 * lift), r * 0.62, dab.turn, 0, Math.PI * 2);
     ctx.fill();
+    if (lift > 0.1) {
+      ctx.globalAlpha = lift * (available ? 0.85 : 0.6);
+      ctx.fillStyle = available ? "#f6b7c4" : "#8f9ad6";
+      ctx.fill();
+    }
   }
   ctx.globalAlpha = 1;
 }
 
-/** Black is out now, grey is on the way. Every disc pulses to Prelude's phrase. */
+/** Full colour is out now, thinned paint is on the way. Every disc pulses to Prelude's phrase. */
 export function ModelCards() {
   const listRef = useRef<HTMLUListElement>(null);
   const wakeRef = useRef<() => void>(() => {});
@@ -198,7 +207,7 @@ export function ModelCards() {
                     type="button"
                     onClick={toggle}
                     aria-label={playing ? "Stop Prelude" : "Play Prelude"}
-                    className="relative cursor-pointer rounded-full transition-[scale] duration-150 outline-none hover:scale-108 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-8 active:scale-95"
+                    className="relative cursor-pointer rounded-full transition-[scale] duration-150 outline-none hover:scale-108 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-8 active:scale-95"
                     style={box}
                   >
                     {disc}
@@ -209,7 +218,7 @@ export function ModelCards() {
                   </div>
                 )}
               </div>
-              <h3 className="font-dot text-4xl">{m.name}</h3>
+              <h3 className="font-display text-4xl">{m.name}</h3>
               <p className="mt-2 max-w-[30ch] text-neutral-600">{m.blurb}</p>
               {m.available ? (
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">

@@ -40,14 +40,14 @@ export default function ModelsPage() {
 
       <div className="mt-28 grid gap-x-20 gap-y-12 text-lg text-neutral-700 md:grid-cols-2">
         <div>
-          <h3 className="font-dot text-4xl text-black">Good for</h3>
+          <h3 className="font-display text-4xl text-black">Good for</h3>
           <p className="mt-4 max-w-[46ch]">
             Continuing a piano sketch, sampling short phrases, and as a starting point for
             fine-tuning on your own MIDI.
           </p>
         </div>
         <div>
-          <h3 className="font-dot text-4xl text-black">Limits</h3>
+          <h3 className="font-display text-4xl text-black">Limits</h3>
           <p className="mt-4 max-w-[46ch]">
             It writes in 4/4 on a sixteenth-note grid, so triplets and free time get rounded. It
             only sees what comes before, so it cannot fill a gap. That is what Canon is for.

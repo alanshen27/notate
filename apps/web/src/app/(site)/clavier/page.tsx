@@ -22,13 +22,13 @@ export default function ClavierInfoPage() {
           Open clavier
         </Link>
         <Link href={routes.playground} className="pill pill-soft">
-          Generate a phrase
+          Try the playground
         </Link>
       </div>
       <div className="mt-24 grid gap-x-12 gap-y-10 md:grid-cols-3">
         {PARTS.map(([title, body]) => (
           <div key={title}>
-            <h2 className="font-dot text-4xl">{title}</h2>
+            <h2 className="font-display text-4xl">{title}</h2>
             <p className="mt-3 max-w-[34ch] text-lg text-neutral-600">{body}</p>
           </div>
         ))}

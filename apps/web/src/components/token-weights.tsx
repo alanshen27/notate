@@ -1,35 +1,52 @@
 import { TOKENS } from "@/lib/prelude";
 
-const PITCH = 8;
+const STEP = 9;
+const HUES: Record<string, string[]> = {
+  Bar: ["#14465a", "#1f5f74", "#34709a"],
+  Position: ["#34709a", "#4f86b8", "#6a7fcf"],
+  Pitch: ["#c94f78", "#e58aa6", "#e9a3b4"],
+  Velocity: ["#2b6b57", "#5a9277", "#7fae8d"],
+  Duration: ["#6a7fcf", "#8d86d6", "#a08fd9"],
+};
 
-function DottedDisc({ size, color }: { size: number; color: string }) {
+/** A round of short dabs, all brushed the same way about the centre. */
+function Daub({ name, size }: { name: string; size: number }) {
   const R = size / 2;
-  const rows = Math.ceil(R / (PITCH * 0.866));
-  const dots: [number, number, number][] = [];
-  for (let j = -rows; j <= rows; j++) {
-    for (let i = -rows - 1; i <= rows + 1; i++) {
-      const x = (i + (j % 2 ? 0.5 : 0)) * PITCH;
-      const y = j * PITCH * 0.866;
+  const span = Math.ceil(R / STEP) + 1;
+  const dabs = [];
+  for (let j = -span; j <= span; j++) {
+    for (let i = -span; i <= span; i++) {
+      const grain = Math.abs(Math.sin(i * 12.99 + j * 78.23) * 43758.5) % 1;
+      const x = (i + (j % 2 ? 0.5 : 0) + (grain - 0.5) * 0.6) * STEP;
+      const y = (j * 0.866 + (((grain * 7) % 1) - 0.5) * 0.6) * STEP;
       const inside = R - Math.hypot(x, y);
-      if (inside < 1) continue;
-      dots.push([x, y, Math.min(3.7, 1.2 + inside * 0.3)]);
+      if (inside < 3) continue;
+      const r = Math.min(5.4, 2 + inside * 0.35);
+      const turn = (Math.atan2(y, x) * 180) / Math.PI + 90 + (grain - 0.5) * 50;
+      dabs.push(
+        <ellipse
+          key={`${i},${j}`}
+          rx={(r * 1.45).toFixed(1)}
+          ry={(r * 0.66).toFixed(1)}
+          fill={HUES[name][Math.floor(grain * 3)]}
+          transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(0)})`}
+        />
+      );
     }
   }
   return (
     <svg
       aria-hidden
       viewBox={`${-R} ${-R} ${size} ${size}`}
-      className="h-auto max-w-24 sm:max-w-none"
-      style={{ width: size, fill: color }}
+      className="h-auto max-w-24 overflow-visible sm:max-w-none"
+      style={{ width: size }}
     >
-      {dots.map(([x, y, r]) => (
-        <circle key={`${x},${y}`} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(2)} />
-      ))}
+      {dabs}
     </svg>
   );
 }
 
-/** Area of each dot is that token's weight in the training loss. */
+/** Area of each round is that token's weight in the training loss. */
 export function TokenWeights() {
   return (
     <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-5">
@@ -38,10 +55,10 @@ export function TokenWeights() {
         return (
           <li key={t.name} className="flex items-center gap-5 sm:block">
             <div className="flex w-28 shrink-0 justify-center sm:h-36 sm:w-auto sm:items-end sm:justify-start">
-              <DottedDisc size={size} color={t.name === "Pitch" ? "var(--color-flare)" : "#000"} />
+              <Daub name={t.name} size={size} />
             </div>
             <div className="sm:mt-5">
-              <h3 className="font-dot text-3xl">{t.name}</h3>
+              <h3 className="font-display text-3xl">{t.name}</h3>
               <p className="mt-1 text-neutral-600">{t.says}</p>
               <p className="mt-1 font-medium">{t.weight}× loss</p>
             </div>

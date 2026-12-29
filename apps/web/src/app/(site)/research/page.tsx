@@ -39,14 +39,14 @@ export default function ResearchPage() {
 
       <section className="mt-28 grid gap-x-20 gap-y-20 lg:grid-cols-2">
         <div>
-          <h2 className="font-dot text-5xl">Pretraining</h2>
+          <h2 className="font-display text-5xl">Pretraining</h2>
           <p className="prose-lab">
             Prelude is a causal Transformer: 8 layers, rotary positions, 25.4 million parameters. It
             is small enough to answer on a CPU, which is how the playground serves it.
           </p>
         </div>
         <div>
-          <h2 className="font-dot text-5xl">Data</h2>
+          <h2 className="font-display text-5xl">Data</h2>
           <p className="prose-lab">
             The training pipeline covers public MIDI collections: POP909, Pop1K7, EMOPIA, MAESTRO,
             ASAP, ADL Piano, GiantMIDI-Piano, ATEPP and PDMX. Files are split 90 to 10, and each
@@ -54,7 +54,7 @@ export default function ResearchPage() {
           </p>
         </div>
         <div>
-          <h2 className="font-dot text-5xl">Infilling</h2>
+          <h2 className="font-display text-5xl">Infilling</h2>
           <p className="prose-lab">
             Composers rarely write left to right. Canon is an encoder-decoder with 6 layers on each
             side. The encoder reads the music before and after a gap, and the decoder writes the
@@ -62,7 +62,7 @@ export default function ResearchPage() {
           </p>
         </div>
         <div>
-          <h2 className="font-dot text-5xl">Open questions</h2>
+          <h2 className="font-display text-5xl">Open questions</h2>
           <p className="prose-lab">
             Loss tells us a note was likely, not that it was good. We want a way to measure whether
             a continuation keeps the idea it was given, and whether scale alone gets a small model

@@ -8,21 +8,27 @@ const SIZES = {
   lg: "size-12",
 } as const;
 
-// x, y, radius. Same drawing as app/icon.svg.
+// x, y, radius. app/icon.svg is the same idea with nine dots, for small sizes.
 const DOTS = [
-  [9.19, 4.62, 2.84],
-  [15.5, 4.62, 2.84],
-  [21.8, 4.62, 2.84],
-  [28.1, 4.62, 2.84],
-  [9.19, 10.93, 2.84],
-  [28.1, 10.93, 2.84],
-  [9.19, 17.23, 2.84],
-  [28.1, 17.23, 2.84],
-  [6.55, 24.67, 5.55],
-  [25.45, 24.67, 5.55],
+  [15.81, 3.35, 2.6],
+  [11.61, 7.54, 2.66],
+  [7.42, 11.74, 1.73],
+  [3.23, 15.93, 1.11],
+  [20.0, 7.54, 1.73],
+  [15.81, 11.74, 2.66],
+  [11.61, 15.93, 2.6],
+  [7.42, 20.12, 1.63],
+  [24.19, 11.74, 1.12],
+  [20.0, 15.93, 1.82],
+  [15.81, 20.12, 2.71],
+  [11.61, 24.31, 2.54],
+  [28.38, 15.93, 1.49],
+  [24.19, 20.12, 1.14],
+  [20.0, 24.31, 1.92],
+  [15.81, 28.5, 2.75],
 ];
 
-/** Two beamed notes in ten dots, which also make an "n". One colour, so it works anywhere. */
+/** Drift: a wave passing through a diamond of dots. One colour, so it works anywhere. */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 32 32" fill="currentColor" className={className}>

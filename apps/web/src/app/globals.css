@@ -9,10 +9,11 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-dot: var(--font-geist-dot), var(--font-geist-mono), monospace;
+  --font-display: var(--font-ysabeau), var(--font-geist-sans), sans-serif;
   --font-heading: var(--font-sans);
-  --color-flare: #e5261f;
-  --color-ink: #000;
+  --color-ink: #16204a;
+  --color-wash: #eceff8;
+  --color-rose: #c23a62;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -53,7 +54,7 @@
 
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: #16204a;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -132,11 +133,15 @@
   }
 }
 
-/* Marketing site: round shapes, no boxes. */
+/* Marketing site: paint, round shapes, no boxes. */
+.font-display {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
 .dive {
   position: relative;
-  height: 560svh;
-  background: #fff;
+  height: 720svh;
 }
 
 .dive-caption {
@@ -147,17 +152,11 @@
   max-width: calc(100% - 3rem);
   translate: -50% 0;
   border-radius: 999px;
-  background: #000;
+  background: #fff;
   padding: 0.7em 1.4em;
-  color: #fff;
+  color: var(--color-ink);
   font-size: clamp(1.1rem, 2vw, 1.6rem);
   pointer-events: none;
-}
-
-.dive-scale {
-  border-radius: 999px;
-  background: #fff;
-  padding: 0.15em 0.6em;
 }
 
 @media (max-height: 720px) and (orientation: portrait) {
@@ -172,10 +171,6 @@
   .dive-intro .pill {
     padding-inline: 0.9rem;
     font-size: 0.95rem;
-  }
-
-  .dive-scale {
-    display: none;
   }
 }
 
@@ -230,39 +225,39 @@
 }
 
 .pill-ink {
-  background: #000;
+  background: var(--color-ink);
   color: #fff;
 }
 
 .pill-ink:hover {
-  background: #333;
+  background: #2c3970;
 }
 
 .pill-soft {
-  background: #ececec;
-  color: #000;
+  background: var(--color-wash);
+  color: var(--color-ink);
 }
 
 .pill-soft:hover {
-  background: #dedede;
+  background: #dbe0f1;
 }
 
 .pill-paper {
   background: #fff;
-  color: #000;
+  color: var(--color-ink);
 }
 
 .pill-paper:hover {
-  background: #e8e8e8;
+  background: #e3e8f6;
 }
 
-.pill-dim {
-  background: #262626;
-  color: #fff;
+.pill-quiet:hover {
+  background: rgb(22 32 74 / 0.07);
 }
 
-.pill-dim:hover {
-  background: #3a3a3a;
+.pill:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 
 .pill:focus-visible,
@@ -272,16 +267,16 @@
 }
 
 .text-link {
-  color: #000;
+  color: inherit;
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-style: dotted;
-  text-decoration-thickness: 3px;
+  text-decoration-color: #8f8bd8;
+  text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
 
 .text-link:hover {
-  color: var(--color-flare);
+  color: var(--color-rose);
 }
 
 .page {
@@ -291,13 +286,17 @@
 }
 
 .page-title {
-  font-family: var(--font-dot);
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
   font-size: clamp(2.75rem, 8vw, 7rem);
   line-height: 0.95;
 }
 
 .section-title {
-  font-family: var(--font-dot);
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
   font-size: clamp(2.25rem, 5.4vw, 4.75rem);
   line-height: 1;
 }
@@ -313,7 +312,7 @@
 
 .dot-leader {
   height: 4px;
-  background: radial-gradient(circle, #bbb 1.4px, transparent 1.8px) 0 0 / 9px 4px repeat-x;
+  background: radial-gradient(circle, #a9b1d6 1.4px, transparent 1.8px) 0 0 / 9px 4px repeat-x;
 }
 
 .page-lead {

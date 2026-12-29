@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { brush, INK, pitchColor } from "@/lib/brush";
 import { usePhrasePlayer } from "@/lib/use-phrase-player";
 import { LOW, HIGH, PHRASE, SEED_STEPS, STEP_SECONDS, STEPS } from "./phrase-data";
 
 const ROWS = HIGH - LOW + 1;
 
-/** A piano roll of dots. Black is the sketch, white is what the model added. */
+/** A piano roll in paint. Ink is the prompt, colour is what the model added. */
 export function Phrase() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef<() => void>(() => {});
@@ -19,7 +20,7 @@ export function Phrase() {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     let writeFrom: number | null = null;
-    let written = still ? STEPS : SEED_STEPS;
+    let written = still ? STEPS + 4 : SEED_STEPS;
 
     const draw = () => {
       raf = 0;
@@ -34,45 +35,32 @@ export function Phrase() {
       ctx.clearRect(0, 0, w, h);
       const dx = w / STEPS;
       const dy = h / ROWS;
-      const unit = Math.min(dx, dy);
 
-      if (writeFrom !== null && written < STEPS) {
-        written = SEED_STEPS + ((performance.now() - writeFrom) / 1600) * (STEPS - SEED_STEPS);
+      if (writeFrom !== null && written < STEPS + 4) {
+        written = SEED_STEPS + ((performance.now() - writeFrom) / 2600) * (STEPS + 4 - SEED_STEPS);
       }
       const head =
         startedRef.current === null
           ? -10
           : (performance.now() - startedRef.current) / 1000 / STEP_SECONDS;
 
-      const dot = (x: number, y: number, r: number) => {
-        ctx.moveTo(x + r, y);
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-      };
-      ctx.fillStyle = "rgb(0 0 0 / 0.2)";
-      ctx.beginPath();
-      for (let c = 0; c < STEPS; c++) {
-        const lift = Math.exp(-((c - head) ** 2) / 1.2);
-        for (let r = 0; r < ROWS; r++) {
-          dot((c + 0.5) * dx, (r + 0.5) * dy, unit * (0.09 + lift * 0.12));
-        }
-      }
-      ctx.fill();
-
+      const thick = Math.min(30, Math.max(8, dy * 1.45));
       for (const n of PHRASE) {
-        ctx.fillStyle = n.seed ? "#000" : "#fff";
-        ctx.beginPath();
-        const y = (HIGH - n.pitch + 0.5) * dy;
-        for (let i = 0; i < n.length; i++) {
-          const c = n.step + i;
-          if (c >= STEPS || (!n.seed && c > written)) break;
-          const sounding = head >= n.step && head < n.step + n.length;
-          const tail = 1 - (i / Math.max(1, n.length)) * 0.45;
-          const swell = sounding ? 1.25 + 0.5 * Math.exp(-((c - head) ** 2) / 2) : 1;
-          dot((c + 0.5) * dx, y, unit * 0.44 * tail * swell);
-        }
-        ctx.fill();
+        const done = n.seed ? 1 : Math.min(1, Math.max(0, (written - n.step) / 4));
+        const sounding = head >= n.step && head < n.step + n.length;
+        const size = thick * (sounding ? 1 + 0.5 * Math.exp(-(head - n.step) * 0.5) : 1);
+        brush(
+          ctx,
+          n.step * dx,
+          (HIGH - n.pitch + 0.5) * dy,
+          Math.max(n.length * dx - 3, size),
+          size,
+          n.seed ? INK : pitchColor(n.pitch),
+          n.pitch * 3.1 + n.step * 1.7,
+          done
+        );
       }
-      if (startedRef.current !== null || (writeFrom !== null && written < STEPS)) queue();
+      if (startedRef.current !== null || (writeFrom !== null && written < STEPS + 4)) queue();
     };
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(draw);
@@ -98,10 +86,10 @@ export function Phrase() {
   }, [startedRef]);
 
   return (
-    <section className="bg-flare px-6 pt-10 pb-24 sm:px-10">
+    <section className="px-6 pt-32 sm:px-10">
       <div className="mx-auto max-w-[1320px]">
-        <h2 className="font-dot max-w-[18ch] text-[clamp(2.25rem,6vw,5.25rem)] leading-none text-white">
-          Black is the prompt. White is the prediction.
+        <h2 className="section-title max-w-[20ch]">
+          The ink is ours. <br />The colour is Prelude.
         </h2>
         <canvas
           ref={canvasRef}
@@ -109,17 +97,17 @@ export function Phrase() {
           role="img"
           aria-label="A piano roll: four written chords, then the notes Prelude predicted."
         />
-        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5 text-white">
-          <button type="button" onClick={toggle} className="pill pill-paper">
+        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <button type="button" onClick={toggle} className="pill pill-ink">
             {playing ? "Stop" : "Play the phrase"}
           </button>
-          <p className="max-w-[46ch] text-lg">
+          <p className="max-w-[46ch] text-lg text-neutral-700">
             We wrote the first four chords. Prelude predicted the rest, one token at a time. The only
             edit was snapping it to the grid.
           </p>
         </div>
         {error && (
-          <p role="alert" className="mt-4 text-white">
+          <p role="alert" className="mt-4 text-destructive">
             {error}
           </p>
         )}
