@@ -99,10 +99,10 @@ export function Playground() {
   return (
     <section className="mx-auto flex min-h-[70vh] max-w-[720px] flex-col items-center px-6 pt-32 text-center">
       <h1 className="font-dot text-[clamp(2.5rem,7vw,4.5rem)] leading-none text-balance">
-        One click. A phrase.
+        Sample Prelude.
       </h1>
       <p className="mt-4 max-w-md text-balance text-muted-foreground">
-        Pick a mood, then tap the dot. It writes a short line and plays it.
+        Pick a mood, then tap the dot. Prelude writes a short phrase and plays it.
       </p>
 
       <div

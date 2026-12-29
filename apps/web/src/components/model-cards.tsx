@@ -10,7 +10,7 @@ import { usePhrasePlayer } from "@/lib/use-phrase-player";
 const MODELS = [
   {
     name: "Prelude",
-    blurb: "The not-finished Chaconne. Play a few bars and it plays what comes next.",
+    blurb: "Our base model. Pretrained on one task: predict the next note.",
     available: true,
     across: 11,
     low: 69,
@@ -18,7 +18,7 @@ const MODELS = [
   },
   {
     name: "Chaconne",
-    blurb: "Prelude, bigger. Still in the studio.",
+    blurb: "The same task as Prelude, at a larger scale.",
     available: false,
     across: 15,
     low: 62,
@@ -26,7 +26,7 @@ const MODELS = [
   },
   {
     name: "Canon",
-    blurb: "Bigger again. Fills a gap in the middle of a phrase, not only the ending.",
+    blurb: "Reads both sides of a gap and writes the middle.",
     available: false,
     across: 20,
     low: 52,
@@ -34,7 +34,7 @@ const MODELS = [
   },
   {
     name: "Sinfonia",
-    blurb: "Bigger, and for more than piano.",
+    blurb: "For more instruments than piano.",
     available: false,
     across: 27,
     low: 0,
@@ -217,11 +217,11 @@ export function ModelCards() {
                     {playing ? "Stop" : "Play Prelude"}
                   </button>
                   <Link href={routes.playground} className="text-link">
-                    Generate your own
+                    Try it
                   </Link>
                 </div>
               ) : (
-                <p className="mt-4 text-neutral-500">Coming soon</p>
+                <p className="mt-4 text-neutral-500">In development</p>
               )}
               {m.available && error && (
                 <p role="alert" className="mt-3 text-destructive">

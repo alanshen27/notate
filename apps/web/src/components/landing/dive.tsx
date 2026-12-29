@@ -181,10 +181,10 @@ export function Dive({ children }: { children: ReactNode }) {
           {children}
         </div>
         <p ref={firstRef} className="dive-caption" style={{ opacity: 0 }}>
-          You write the first bars.
+          Music is a line of notes.
         </p>
         <p ref={secondRef} className="dive-caption" style={{ opacity: 0 }}>
-          notate writes the next note.
+          A model learns to predict the next one.
         </p>
         <p
           ref={scaleRef}

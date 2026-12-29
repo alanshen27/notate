@@ -15,7 +15,7 @@ export default function ClavierInfoPage() {
     <section className="page">
       <h1 className="page-title max-w-[13ch]">The piano roll that writes back.</h1>
       <p className="page-lead">
-        Sketch a progression or a melody. Ask the model to continue. Play it. Keep what you like.
+        Clavier is where you prompt Prelude with notes instead of words. Sketch a few bars, ask it to continue, keep what works.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href={routes.app} className="pill pill-ink">

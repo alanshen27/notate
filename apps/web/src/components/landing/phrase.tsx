@@ -101,21 +101,21 @@ export function Phrase() {
     <section className="bg-flare px-6 pt-10 pb-24 sm:px-10">
       <div className="mx-auto max-w-[1320px]">
         <h2 className="font-dot max-w-[18ch] text-[clamp(2.25rem,6vw,5.25rem)] leading-none text-white">
-          Black dots were written. White dots came next.
+          Black is the prompt. White is the prediction.
         </h2>
         <canvas
           ref={canvasRef}
           className="mt-14 block h-[clamp(240px,42vw,520px)] w-full"
           role="img"
-          aria-label="A piano roll: four written chords, then the notes Prelude added."
+          aria-label="A piano roll: four written chords, then the notes Prelude predicted."
         />
         <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5 text-white">
           <button type="button" onClick={toggle} className="pill pill-paper">
             {playing ? "Stop" : "Play the phrase"}
           </button>
           <p className="max-w-[46ch] text-lg">
-            Prelude wrote the second half from the chords in the first. Unedited, apart from
-            snapping it to the grid.
+            We wrote the first four chords. Prelude predicted the rest, one token at a time. The only
+            edit was snapping it to the grid.
           </p>
         </div>
         {error && (

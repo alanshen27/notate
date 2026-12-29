@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DotEdge } from "@/components/dot-edge";
-import { Logo } from "@/components/logo";
+import { Logo, Mark } from "@/components/logo";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { href: routes.playground, label: "Playground" },
+  { href: routes.research, label: "Research" },
   { href: routes.models, label: "Models" },
+  { href: routes.playground, label: "Playground" },
   { href: routes.clavier, label: "Clavier" },
-  { href: routes.research, label: "Lab" },
 ];
 
 export function SiteNav() {
@@ -42,8 +42,8 @@ export function SiteNav() {
             </Link>
           );
         })}
-        <Link href={routes.app} className="pill pill-ink pill-sm">
-          Open clavier
+        <Link href={routes.playground} className="pill pill-ink pill-sm">
+          Try Prelude
         </Link>
       </nav>
     </header>
@@ -57,21 +57,24 @@ export function SiteFooter() {
       <div className="bg-black px-6 pt-16 pb-10 text-white sm:px-10">
         <div className="mx-auto max-w-[1320px]">
           <p className="font-dot text-[clamp(2.75rem,9vw,8.5rem)] leading-[0.95]">
-            Write the next bar.
+            What comes next?
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href={routes.app} className="pill pill-paper">
-              Open clavier
+            <Link href={routes.playground} className="pill pill-paper">
+              Try Prelude
             </Link>
-            <Link href={routes.playground} className="pill pill-dim">
-              Generate a phrase
+            <Link href={routes.research} className="pill pill-dim">
+              Read the research
             </Link>
           </div>
           <nav
             aria-label="Footer"
             className="mt-24 flex flex-wrap gap-x-7 gap-y-3 text-neutral-400"
           >
-            <span className="mr-auto text-white">notate</span>
+            <span className="mr-auto flex items-center gap-2.5 text-white">
+              <Mark className="size-7" />
+              notate
+            </span>
             {LINKS.map((link) => (
               <Link key={link.href} href={link.href} className="hover:text-white">
                 {link.label}

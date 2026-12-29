@@ -4,7 +4,7 @@
 
 # Notate
 
-**A piano co-writer: sketch a phrase, and a Transformer writes the next bars.**
+**An AI lab for written music. Prelude, the base model, reads notes and predicts the next one.**
 
 [Live demo](https://notelm.onrender.com) · [Clavier](https://notelm.onrender.com/app/) · [Playground](https://notelm.onrender.com/playground/)
 
@@ -62,9 +62,11 @@ ask for more. The model is a collaborator inside your editor, not a one-shot gen
 
 | Model | Architecture | Task | Status |
 |---|---|---|---|
-| **Prelude** | Decoder-only Transformer | Continuation and generation | Shipped (`prelude.pt`) |
-| **Etude** | Decoder-only Transformer | Continuation and generation | Shipped (`etude.pt`) |
-| **Canon** | Encoder–decoder (6 + 6 layers) | Bidirectional span infilling | Training pipeline |
+| **Prelude** | Decoder-only Transformer | Base pretrain: continuation and generation | Released (`prelude.pt`) |
+| **Etude** | Decoder-only Transformer | Experimental checkpoint | Included (`etude.pt`) |
+| **Chaconne** | Decoder-only Transformer | Prelude's task at a larger scale | In development |
+| **Canon** | Encoder–decoder (6 + 6 layers) | Bidirectional span infilling | In development |
+| **Sinfonia** | To be decided | Multiple instruments | In development |
 
 **Decoder:** 8 layers, d<sub>model</sub> = 512, 8 heads, FFN 2048 and rotary position
 embeddings (RoPE). That comes to about 25M parameters, small enough to serve on CPU.

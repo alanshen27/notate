@@ -14,11 +14,10 @@ const GeistDot = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
   title: {
-    default: "notate",
+    default: "notate, an AI lab for written music",
     template: "%s · notate",
   },
-  description: "Hear a phrase, or sketch one. notate plays what comes next.",
-  icons: { icon: "/logo.png?v=7" },
+  description: "notate is an AI lab for written music. Prelude, our base model, predicts the next note.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
