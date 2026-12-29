@@ -24,8 +24,9 @@ export default function ResearchPage() {
         <h2 className="section-title">Notes as tokens</h2>
         <p className="prose-lab">
           We use a REMI-style vocabulary. Time is counted in bars and sixteenth-note positions
-          instead of milliseconds, so the model sees rhythm the way a score writes it. Each token
-          type also carries its own weight in the loss, shown here by area.
+          instead of milliseconds, so the model sees rhythm the way a score writes it. Some
+          mistakes also count more than others in training: the bigger the disc, the more a mistake
+          there counts.
         </p>
         <div className="mt-14">
           <TokenWeights />

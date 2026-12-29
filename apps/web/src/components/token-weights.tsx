@@ -11,7 +11,7 @@ const HUES: Record<string, string[]> = {
 };
 
 /** A round of short dabs, all brushed the same way about the centre. */
-function Daub({ name, size }: { name: string; size: number }) {
+function Daub({ name, size, width }: { name: string; size: number; width: string }) {
   const R = size / 2;
   const span = Math.ceil(R / STEP) + 1;
   const dabs = [];
@@ -40,10 +40,32 @@ function Daub({ name, size }: { name: string; size: number }) {
       aria-hidden
       viewBox={`${-R} ${-R} ${size} ${size}`}
       className="h-auto overflow-visible"
-      style={{ width: `${(size / LARGEST) * 100}%` }}
+      style={{ width }}
     >
       {dabs}
     </svg>
+  );
+}
+
+const weightOf = (name: string) => TOKENS.find((t) => t.name === name)!.weight;
+
+/** Two mistakes, drawn by area: how much each one counts while Prelude trains. */
+export function TwoMistakes() {
+  const big = 280;
+  const small = big * Math.sqrt(weightOf("Velocity") / weightOf("Pitch"));
+  return (
+    <ul className="flex items-end gap-x-10 sm:gap-x-20">
+      <li>
+        <Daub name="Pitch" size={big} width="min(280px, 46vw)" />
+        <h3 className="font-display mt-6 text-3xl sm:text-4xl">Wrong note</h3>
+        <p className="mt-1 text-lg text-neutral-600">A big mistake</p>
+      </li>
+      <li>
+        <Daub name="Velocity" size={small} width={`min(${small.toFixed(0)}px, ${((46 * small) / big).toFixed(1)}vw)`} />
+        <h3 className="font-display mt-6 text-3xl sm:text-4xl">Too loud</h3>
+        <p className="mt-1 text-lg text-neutral-600">A small one</p>
+      </li>
+    </ul>
   );
 }
 
@@ -56,12 +78,12 @@ export function TokenWeights() {
         return (
           <li key={t.name} className="flex items-center gap-5 sm:block">
             <div className="flex w-28 shrink-0 justify-center sm:aspect-square sm:w-[88%] sm:items-end sm:justify-start">
-              <Daub name={t.name} size={size} />
+              <Daub name={t.name} size={size} width={`${(size / LARGEST) * 100}%`} />
             </div>
             <div className="sm:mt-5">
               <h3 className="font-display text-3xl">{t.name}</h3>
               <p className="mt-1 text-neutral-600">{t.says}</p>
-              <p className="mt-1 font-medium">{t.weight}× loss</p>
+              <p className="mt-1 font-medium">Counts {t.weight}×</p>
             </div>
           </li>
         );

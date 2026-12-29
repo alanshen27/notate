@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Dive } from "@/components/landing/dive";
 import { Phrase } from "@/components/landing/phrase";
 import { ModelCards } from "@/components/model-cards";
-import { TokenWeights } from "@/components/token-weights";
+import { TwoMistakes } from "@/components/token-weights";
 import { routes } from "@/lib/routes";
 
 const TOOLS = [
@@ -62,16 +62,16 @@ export default function HomePage() {
 
       <section className="chapter px-6 sm:px-10">
         <div className="mx-auto max-w-[1320px]">
-          <h2 className="section-title max-w-[17ch]">A wrong note costs more than a loud one.</h2>
+          <h2 className="section-title max-w-[17ch]">The right note matters most.</h2>
           <p className="mt-6 max-w-[56ch] text-lg text-neutral-600">
-            Prelude reads music as five kinds of token. In training, a mistake in pitch counts about
-            seven times as much as a mistake in how hard the key was struck.
+            Prelude learns by guessing the next note and being corrected. Guessing the wrong note
+            counts about seven times as much as guessing the wrong loudness.
           </p>
           <div className="mt-14">
-            <TokenWeights />
+            <TwoMistakes />
           </div>
           <Link href={routes.research} className="text-link mt-12 inline-block text-lg">
-            How we train
+            How Prelude learns
           </Link>
         </div>
       </section>
