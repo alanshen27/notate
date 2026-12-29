@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo, Mark } from "@/components/logo";
-import { PondBackdrop } from "@/components/pond-backdrop";
+import { Finale } from "@/components/landing/finale";
+import { TornEdge } from "@/components/torn-edge";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +20,7 @@ export function SiteNav() {
 
   return (
     <header className="pointer-events-none sticky top-0 z-20 -mb-20 flex h-20 items-center justify-between px-6 sm:px-10">
-      <div className="pointer-events-auto rounded-full bg-white py-1.5 pr-5 pl-2">
+      <div className="pointer-events-auto flex h-12 items-center rounded-full bg-white pr-5 pl-4">
         <Logo />
       </div>
       <nav
@@ -51,9 +52,34 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
+  if (usePathname() === "/") {
+    return (
+      <Finale>
+        <FooterContent />
+      </Finale>
+    );
+  }
   return (
     <footer className="relative mt-auto overflow-hidden pt-72 text-white sm:pt-96">
-      <PondBackdrop className="absolute inset-0 size-full" />
+      <picture>
+        <source media="(max-width: 700px)" srcSet="/art/pond-small.webp" />
+        { }
+        <img
+          src="/art/pond.webp"
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover object-[75%_50%]"
+        />
+      </picture>
+      <div className="footer-shade" />
+      <TornEdge />
+      <FooterContent />
+    </footer>
+  );
+}
+
+function FooterContent() {
+  return (
       <div className="relative mx-auto max-w-[1400px] px-6 pb-8 sm:px-10">
         <p className="font-display text-[clamp(2.75rem,8vw,7.5rem)] leading-[0.95]">
           What comes next?
@@ -84,6 +110,5 @@ export function SiteFooter() {
           </a>
         </nav>
       </div>
-    </footer>
   );
 }

@@ -86,7 +86,7 @@ export function Phrase() {
   }, [startedRef]);
 
   return (
-    <section className="px-6 pt-32 sm:px-10">
+    <section className="px-6 chapter sm:px-10">
       <div className="mx-auto max-w-[1320px]">
         <h2 className="section-title max-w-[20ch]">
           The ink is ours. <br />The colour is Prelude.

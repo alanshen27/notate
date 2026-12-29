@@ -188,7 +188,7 @@ export function ModelCards() {
       </p>
       <ul
         ref={listRef}
-        className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_1.35fr]"
+        className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 min-[56rem]:grid-cols-[1fr_1fr_1.15fr_1.35fr]"
       >
         {MODELS.map((m, i) => {
           const disc = (
@@ -201,7 +201,7 @@ export function ModelCards() {
           const box = { width: m.across * PITCH, height: m.across * PITCH };
           return (
             <li key={m.name} className="flex flex-col">
-              <div className="flex items-end pt-8 pb-10 lg:h-80">
+              <div className="flex items-end pt-8 pb-10 sm:h-80">
                 {m.available ? (
                   <button
                     type="button"

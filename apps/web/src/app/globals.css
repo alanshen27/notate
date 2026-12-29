@@ -141,7 +141,164 @@
 
 .dive {
   position: relative;
-  height: 720svh;
+  height: 900svh;
+}
+
+.dive-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #12193c;
+}
+
+.dive-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  object-fit: cover;
+  object-position: 50% 50%;
+  scale: 1.07;
+}
+
+@media (orientation: portrait) {
+  .dive-still {
+    object-position: 78% 50%;
+  }
+}
+
+/* Dusk behind the headline, so white type reads on paint. */
+.dive-shade,
+.footer-shade,
+.finale-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dive-shade {
+  height: 100svh;
+  background: linear-gradient(75deg, rgb(10 18 48 / 0.72) 12%, rgb(10 18 48 / 0.38) 40%, transparent 64%);
+}
+
+.footer-shade,
+.finale-shade {
+  background: linear-gradient(to top, rgb(10 18 48 / 0.72), rgb(10 18 48 / 0.4) 45%, transparent 80%);
+}
+
+.dive-inside {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  margin-inline: auto;
+  max-width: 1400px;
+  padding: 0 1.5rem 5.5rem;
+  color: #fff;
+}
+
+@media (orientation: portrait) {
+  .dive-shade {
+    background: linear-gradient(to top, rgb(10 18 48 / 0.78) 10%, rgb(10 18 48 / 0.45) 50%, transparent 78%);
+  }
+}
+
+@media (min-width: 640px) {
+  .dive-inside {
+    padding-inline: 2.5rem;
+  }
+}
+
+@media (orientation: landscape) {
+  .dive-inside {
+    inset-block: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 5.5rem 2.5rem;
+  }
+}
+
+.finale {
+  position: relative;
+  height: 420svh;
+}
+
+.finale-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.finale-still {
+  display: none;
+}
+
+/* The flecks fade in from the page instead of starting at a hard line. */
+.finale-veil {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 45%;
+  background: linear-gradient(#fff 5%, rgb(255 255 255 / 0));
+}
+
+[data-still] .finale-veil {
+  display: none;
+}
+
+.chapter {
+  padding-top: clamp(6rem, 10.5vw, 10rem);
+}
+
+/* A window cut from the painting, in the shape of a wet blot. */
+.blot {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 58% 42% 47% 53% / 52% 60% 40% 48%;
+  transition: border-radius 700ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.blot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 900ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+a:hover > .blot {
+  border-radius: 45% 55% 58% 42% / 60% 46% 54% 40%;
+}
+
+a:hover > .blot img {
+  scale: 1.06;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blot,
+  .blot img {
+    transition: none;
+  }
+}
+
+.finale-line {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100% - 3rem, 15ch);
+  text-wrap: balance;
+  height: fit-content;
+  text-align: center;
+  font-size: clamp(3rem, 8.5vw, 8rem);
+  line-height: 0.98;
+}
+
+.finale-end {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  color: #fff;
 }
 
 .dive-caption {
@@ -192,8 +349,38 @@
   }
 }
 
-.dive[data-still] {
-  height: 100svh;
+.dive[data-still],
+.finale[data-still] {
+  height: auto;
+}
+
+[data-still] .dive-stage {
+  position: relative;
+  height: auto;
+}
+
+[data-still] .dive-inside {
+  position: static;
+  opacity: 1 !important;
+  visibility: visible !important;
+  padding-block: 5rem 8rem;
+}
+
+[data-still] .finale-stage {
+  position: relative;
+}
+
+[data-still] .finale-still {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-still] .finale-line {
+  display: none;
 }
 
 .pill {
@@ -325,12 +512,6 @@
 @media (min-width: 640px) {
   .page {
     padding-inline: 2.5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dive {
-    height: 100svh;
   }
 }
 

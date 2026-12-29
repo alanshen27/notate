@@ -1,6 +1,7 @@
 import { TOKENS } from "@/lib/prelude";
 
 const STEP = 9;
+const LARGEST = 170;
 const HUES: Record<string, string[]> = {
   Bar: ["#14465a", "#1f5f74", "#34709a"],
   Position: ["#34709a", "#4f86b8", "#6a7fcf"],
@@ -38,8 +39,8 @@ function Daub({ name, size }: { name: string; size: number }) {
     <svg
       aria-hidden
       viewBox={`${-R} ${-R} ${size} ${size}`}
-      className="h-auto max-w-24 overflow-visible sm:max-w-none"
-      style={{ width: size }}
+      className="h-auto overflow-visible"
+      style={{ width: `${(size / LARGEST) * 100}%` }}
     >
       {dabs}
     </svg>
@@ -51,10 +52,10 @@ export function TokenWeights() {
   return (
     <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-5">
       {TOKENS.map((t) => {
-        const size = Math.sqrt(t.weight / 2.5) * 124;
+        const size = Math.sqrt(t.weight / 2.5) * LARGEST;
         return (
           <li key={t.name} className="flex items-center gap-5 sm:block">
-            <div className="flex w-28 shrink-0 justify-center sm:h-36 sm:w-auto sm:items-end sm:justify-start">
+            <div className="flex w-28 shrink-0 justify-center sm:aspect-square sm:w-[88%] sm:items-end sm:justify-start">
               <Daub name={t.name} size={size} />
             </div>
             <div className="sm:mt-5">
