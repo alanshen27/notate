@@ -1,20 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { PRESETS, SynthEngine } from "@/lib/synth";
+import { useEffect, useRef } from "react";
+import { usePhrasePlayer } from "@/lib/use-phrase-player";
 import { LOW, HIGH, PHRASE, SEED_STEPS, STEP_SECONDS, STEPS } from "./phrase-data";
 
 const ROWS = HIGH - LOW + 1;
-const LAST = Math.max(...PHRASE.map((n) => n.step + n.length));
 
 /** A piano roll of dots. Black is the sketch, white is what the model added. */
 export function Phrase() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const engineRef = useRef<SynthEngine | null>(null);
-  const startedRef = useRef<number | null>(null);
   const drawRef = useRef<() => void>(() => {});
-  const [playing, setPlaying] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { playing, error, toggle, startedRef } = usePhrasePlayer(() => drawRef.current());
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -98,44 +94,8 @@ export function Phrase() {
       cancelAnimationFrame(raf);
       seen.disconnect();
       sized.disconnect();
-      engineRef.current?.stop();
     };
-  }, []);
-
-  const toggle = useCallback(async () => {
-    const engine = (engineRef.current ??= new SynthEngine());
-    const finish = () => {
-      startedRef.current = null;
-      setPlaying(false);
-      drawRef.current();
-    };
-    if (startedRef.current !== null) {
-      engine.stop();
-      finish();
-      return;
-    }
-    setError(null);
-    engine.setParams(PRESETS["Neon Keys"]);
-    engine.onEnded = finish;
-    try {
-      await engine.play(
-        PHRASE.map((n) => ({
-          pitch: n.pitch,
-          start: n.step * STEP_SECONDS,
-          duration: n.length * STEP_SECONDS * 0.98,
-          velocity: n.velocity,
-        }))
-      );
-      startedRef.current = performance.now();
-      setPlaying(true);
-      drawRef.current();
-      window.setTimeout(() => {
-        if (startedRef.current !== null) finish();
-      }, LAST * STEP_SECONDS * 1000 + 600);
-    } catch {
-      setError("Your browser blocked audio. Allow sound for this site, then play again.");
-    }
-  }, []);
+  }, [startedRef]);
 
   return (
     <section className="bg-flare px-6 pt-10 pb-24 sm:px-10">
