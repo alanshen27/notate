@@ -47,28 +47,6 @@ function Daub({ name, size, width }: { name: string; size: number; width: string
   );
 }
 
-const weightOf = (name: string) => TOKENS.find((t) => t.name === name)!.weight;
-
-/** Two mistakes, drawn by area: how much each one counts while Prelude trains. */
-export function TwoMistakes() {
-  const big = 280;
-  const small = big * Math.sqrt(weightOf("Velocity") / weightOf("Pitch"));
-  return (
-    <ul className="flex items-end gap-x-10 sm:gap-x-20">
-      <li>
-        <Daub name="Pitch" size={big} width="min(280px, 46vw)" />
-        <h3 className="font-display mt-6 text-3xl sm:text-4xl">Wrong note</h3>
-        <p className="mt-1 text-lg text-neutral-600">A big mistake</p>
-      </li>
-      <li>
-        <Daub name="Velocity" size={small} width={`min(${small.toFixed(0)}px, ${((46 * small) / big).toFixed(1)}vw)`} />
-        <h3 className="font-display mt-6 text-3xl sm:text-4xl">Too loud</h3>
-        <p className="mt-1 text-lg text-neutral-600">A small one</p>
-      </li>
-    </ul>
-  );
-}
-
 /** Area of each round is that token's weight in the training loss. */
 export function TokenWeights() {
   return (

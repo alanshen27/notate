@@ -2,51 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { PHRASE, STEP_SECONDS, STEPS } from "@/components/landing/phrase-data";
+import { STEP_SECONDS } from "@/components/landing/phrase-data";
+import { MODELS } from "@/lib/models";
 import { routes } from "@/lib/routes";
 import { usePhrasePlayer } from "@/lib/use-phrase-player";
 
-/** `low`..`high` is the register each disc follows: bigger disc, lower notes. */
-const MODELS = [
-  {
-    name: "Prelude",
-    blurb: "Our base model. Pretrained on one task: predict the next note.",
-    available: true,
-    across: 11,
-    low: 69,
-    high: 127,
-  },
-  {
-    name: "Chaconne",
-    blurb: "The same task as Prelude, at a larger scale.",
-    available: false,
-    across: 15,
-    low: 62,
-    high: 68,
-  },
-  {
-    name: "Canon",
-    blurb: "Reads both sides of a gap and writes the middle.",
-    available: false,
-    across: 20,
-    low: 52,
-    high: 61,
-  },
-  {
-    name: "Sinfonia",
-    blurb: "For more instruments than piano.",
-    available: false,
-    across: 27,
-    low: 0,
-    high: 51,
-  },
-];
-
 const PITCH = 9;
 const REACH = 1.36;
-const LOOP = STEPS * STEP_SECONDS;
 
-type Dab = { x: number; y: number; d: number; r: number; turn: number; color: string };
+type Dab = { x: number; y: number; d: number; r: number; turn: number; color: string; lit: string };
 
 const PAINT = ["#14465a", "#34709a", "#6a7fcf", "#a08fd9", "#e58aa6"];
 /** The same paint, thinned with white, for models that are not out yet. */
@@ -64,25 +28,22 @@ const DISCS = MODELS.map((m) => {
       const d = Math.hypot(x, y) / R;
       if (d > REACH) continue;
       const grain = Math.abs(Math.sin(i * 12.99 + j * 78.23) * 43758.5) % 1;
+      const shade = Math.max(0, Math.min(4, Math.floor((0.5 - y / R / 2.4 + (grain - 0.5) * 0.55) * 5)));
       dabs.push({
         x: x + (grain - 0.5) * 0.7,
         y: y + (((grain * 7) % 1) - 0.5) * 0.7,
         d,
         r: d > 1 ? 0 : 0.62 * Math.min(1, (1 - d) * 3 + 0.4),
         turn: Math.atan2(y, x) + Math.PI / 2 + (grain - 0.5) * 0.9,
-        color: palette[Math.max(0, Math.min(4, Math.floor((0.5 - y / R / 2.4 + (grain - 0.5) * 0.55) * 5)))],
+        color: palette[shade],
+        lit: PAINT[shade],
       });
     }
-  }
-  const onsets = new Map<number, number>();
-  for (const n of PHRASE) {
-    if (n.pitch < m.low || n.pitch > m.high) continue;
-    onsets.set(n.step, Math.max(onsets.get(n.step) ?? 0, n.velocity / 100));
   }
   return {
     dabs,
     size: m.across * REACH * PITCH,
-    hits: [...onsets].map(([step, force]) => ({ time: step * STEP_SECONDS, force })),
+    hits: m.hits.map((h) => ({ time: h.step * STEP_SECONDS, force: h.force })),
   };
 });
 
@@ -91,7 +52,7 @@ function drawDisc(canvas: HTMLCanvasElement, index: number, time: number | null,
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { dabs, size, hits } = DISCS[index];
-  const { available, across } = MODELS[index];
+  const { available, across, loop } = MODELS[index];
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const px = Math.round(size * dpr);
   if (canvas.width !== px) canvas.width = canvas.height = px;
@@ -102,7 +63,7 @@ function drawDisc(canvas: HTMLCanvasElement, index: number, time: number | null,
   const live = [];
   if (time !== null) {
     for (const h of hits) {
-      const age = time - h.time;
+      const age = (((time - h.time) % loop) + loop) % loop;
       if (age >= 0 && age < 1.3) live.push({ age, force: h.force * gain });
     }
   }
@@ -124,15 +85,15 @@ function drawDisc(canvas: HTMLCanvasElement, index: number, time: number | null,
     ctx.ellipse(dab.x, dab.y, r * (1.35 + 0.7 * lift), r * 0.62, dab.turn, 0, Math.PI * 2);
     ctx.fill();
     if (lift > 0.1) {
-      ctx.globalAlpha = lift * (available ? 0.85 : 0.6);
-      ctx.fillStyle = available ? "#f6b7c4" : "#8f9ad6";
+      ctx.globalAlpha = lift * 0.9;
+      ctx.fillStyle = available ? "#f6b7c4" : dab.lit;
       ctx.fill();
     }
   }
   ctx.globalAlpha = 1;
 }
 
-/** Full colour is out now, thinned paint is on the way. Every disc pulses to Prelude's phrase. */
+/** Full colour is out now, thinned paint is on the way. Each disc has its own beat. */
 export function ModelCards() {
   const listRef = useRef<HTMLUListElement>(null);
   const wakeRef = useRef<() => void>(() => {});
@@ -158,8 +119,11 @@ export function ModelCards() {
         ? (now - started) / 1000
         : still.matches
           ? null
-          : ((now - origin) / 1000) % LOOP;
-      canvases.forEach((c, i) => drawDisc(c, i, time, still.matches ? gain * 0.5 : gain));
+          : (now - origin) / 1000;
+      canvases.forEach((c, i) => {
+        const loud = MODELS[i].available ? gain : 0.9;
+        drawDisc(c, i, time, loud);
+      });
       if (visible && time !== null) wake();
     };
     const wake = () => {
@@ -183,12 +147,11 @@ export function ModelCards() {
   return (
     <>
       <p className="max-w-[52ch] text-lg text-neutral-600">
-        Press Prelude to hear it. Every disc beats to the same phrase, and the bigger the disc, the
-        lower the notes it follows.
+        Press Prelude to hear it. The others keep a beat of their own while we build them.
       </p>
       <ul
         ref={listRef}
-        className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 min-[56rem]:grid-cols-[1fr_1fr_1.15fr_1.35fr]"
+        className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 min-[56rem]:grid-cols-[repeat(auto-fit,minmax(11.5rem,auto))]"
       >
         {MODELS.map((m, i) => {
           const disc = (

@@ -102,8 +102,7 @@ export function Phrase() {
             {playing ? "Stop" : "Play the phrase"}
           </button>
           <p className="max-w-[46ch] text-lg text-neutral-700">
-            We wrote the first four chords. Prelude predicted the rest, one token at a time. The only
-            edit was snapping it to the grid.
+            We wrote the first four chords. Prelude wrote the rest, snapped to the grid.
           </p>
         </div>
         {error && (

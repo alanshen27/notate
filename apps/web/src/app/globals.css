@@ -247,6 +247,40 @@
   display: none;
 }
 
+/* The models as one abstract score, a layer each. */
+.score {
+  position: relative;
+  margin-top: clamp(4rem, 8vw, 8rem);
+}
+
+.score-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  overflow: hidden;
+  padding-top: 5.75rem;
+}
+
+.score-title {
+  font-size: clamp(2.1rem, 4.6vw, 4.25rem);
+}
+
+.score-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.9rem 1.5rem;
+}
+
+.score[data-still] .score-stage {
+  position: relative;
+}
+
+.score[data-still] {
+  height: auto !important;
+}
+
 .chapter {
   padding-top: clamp(6rem, 10.5vw, 10rem);
 }

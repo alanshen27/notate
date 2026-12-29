@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Dive } from "@/components/landing/dive";
 import { Phrase } from "@/components/landing/phrase";
-import { ModelCards } from "@/components/model-cards";
-import { TwoMistakes } from "@/components/token-weights";
+import { Score } from "@/components/landing/score";
 import { routes } from "@/lib/routes";
 
 const TOOLS = [
@@ -32,8 +31,7 @@ export default function HomePage() {
           <div className="max-w-[25rem]">
             <h2 className="section-title whitespace-nowrap">Inside Prelude</h2>
             <p className="mt-5 text-lg text-balance text-white/80">
-              Eight layers, 512 channels in each, and one fleck of paint for every channel. Notes go
-              in below, and the next note comes out on top.
+              Eight layers, 512 channels in each, and a fleck of paint for every one.
             </p>
             <Link href={routes.models} className="pill pill-paper mt-7">
               Read the model card
@@ -60,33 +58,7 @@ export default function HomePage() {
 
       <Phrase />
 
-      <section className="chapter px-6 sm:px-10">
-        <div className="mx-auto max-w-[1320px]">
-          <h2 className="section-title max-w-[17ch]">The right note matters most.</h2>
-          <p className="mt-6 max-w-[56ch] text-lg text-neutral-600">
-            Prelude learns by guessing the next note and being corrected. Guessing the wrong note
-            counts about seven times as much as guessing the wrong loudness.
-          </p>
-          <div className="mt-14">
-            <TwoMistakes />
-          </div>
-          <Link href={routes.research} className="text-link mt-12 inline-block text-lg">
-            How Prelude learns
-          </Link>
-        </div>
-      </section>
-
-      <section id="models" className="scroll-mt-24 chapter px-6 sm:px-10">
-        <div className="mx-auto max-w-[1320px]">
-          <h2 className="section-title max-w-[20ch]">One base model. <br />Three in development.</h2>
-          <div className="mt-8">
-            <ModelCards />
-          </div>
-          <Link href={routes.models} className="text-link mt-12 inline-block text-lg">
-            Prelude&rsquo;s model card
-          </Link>
-        </div>
-      </section>
+      <Score />
 
       <section id="clavier" className="scroll-mt-24 chapter px-6 sm:px-10">
         <div className="mx-auto max-w-[1320px]">
