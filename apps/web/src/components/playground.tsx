@@ -97,27 +97,19 @@ export function Playground() {
   const selected = MOODS.find((m) => m.id === mood) ?? MOODS[0];
 
   return (
-    <section className="mx-auto flex min-h-[70vh] max-w-[720px] flex-col items-center px-6 py-16 text-center sm:py-20">
-      <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-        Playground
-      </p>
-      <h1 className="text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
+    <section className="mx-auto flex min-h-[70vh] max-w-[720px] flex-col items-center px-6 pt-32 text-center">
+      <h1 className="font-dot text-[clamp(2.5rem,7vw,4.5rem)] leading-none text-balance">
         One click. A phrase.
       </h1>
-      <p className="mt-4 max-w-md text-muted-foreground">
-        Pick a mood on the circle, then tap the mark. It writes a short line and plays it.
+      <p className="mt-4 max-w-md text-balance text-muted-foreground">
+        Pick a mood, then tap the dot. It writes a short line and plays it.
       </p>
 
       <div
         role="radiogroup"
         aria-label="Mood"
-        className="relative mx-auto mt-10 size-[24.5rem] sm:size-[28rem]"
+        className="relative mx-auto mt-10 size-[19.5rem] sm:size-[28rem]"
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 size-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border"
-        />
-
         {MOODS.map((m, i) => {
           const rad = ((-90 + (i * 360) / MOODS.length) * Math.PI) / 180;
           const active = mood === m.id;
@@ -149,11 +141,11 @@ export function Playground() {
               />
               <span
                 className={cn(
-                  "pointer-events-none absolute left-1/2 top-1/2 whitespace-nowrap text-[10px] font-medium tracking-wide sm:text-xs",
+                  "pointer-events-none absolute left-1/2 top-1/2 whitespace-nowrap text-xs font-medium sm:text-sm",
                   active ? "text-foreground" : "text-muted-foreground"
                 )}
                 style={{
-                  transform: `translate(-50%, -50%) translate(${Math.cos(rad) * 28}px, ${Math.sin(rad) * 28}px)`,
+                  transform: `translate(-50%, -50%) translate(${Math.cos(rad) * 46}px, ${Math.sin(rad) * 34}px)`,
                 }}
               >
                 {m.label}
@@ -187,7 +179,7 @@ export function Playground() {
             ? `Playing · ${selected.label}`
             : heard
               ? `${selected.label}. Again, whenever you want.`
-              : `${selected.label}. Click the mark.`}
+              : `${selected.label}. Tap the dot.`}
       </p>
 
       {error && (
@@ -198,7 +190,7 @@ export function Playground() {
 
       <p className="mt-14 text-sm text-muted-foreground">
         Want to sketch the first bars yourself?{" "}
-        <Link href={routes.app} className="text-foreground underline-offset-4 hover:underline">
+        <Link href={routes.app} className="text-link">
           Open clavier
         </Link>
       </p>

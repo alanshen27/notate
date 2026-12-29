@@ -1,58 +1,37 @@
 import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
+
+const PARTS = [
+  ["Draw", "Click and drag notes, or drop a chord progression onto the grid."],
+  [
+    "Continue",
+    "Select a few bars and fill them with AI. Your notes stay. The new ones arrive in amber.",
+  ],
+  ["Hear", "Play it in the browser, or export the audio and take it with you."],
+];
 
 export default function ClavierInfoPage() {
   return (
-    <section className="mx-auto max-w-[1100px] px-7 py-16">
-      <p className="mb-4 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-        Clavier
-      </p>
-      <h1 className="max-w-[14ch] text-4xl font-bold tracking-tight sm:text-5xl">
-        The piano roll that writes back.
-      </h1>
-      <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-        Sketch a progression or a melody. Ask the model to continue. Play it.
-        Keep what you like.
+    <section className="page">
+      <h1 className="page-title max-w-[13ch]">The piano roll that writes back.</h1>
+      <p className="page-lead">
+        Sketch a progression or a melody. Ask the model to continue. Play it. Keep what you like.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href={routes.app} className={buttonVariants({ size: "lg" })}>
+        <Link href={routes.app} className="pill pill-ink">
           Open clavier
         </Link>
-        <Link
-          href={routes.playground}
-          className={buttonVariants({ variant: "outline", size: "lg" })}
-        >
-          Just generate
+        <Link href={routes.playground} className="pill pill-soft">
+          Generate a phrase
         </Link>
       </div>
-      <div className="mt-14 grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardContent>
-            <h2 className="mb-2 text-lg font-semibold">Draw</h2>
-            <p className="text-muted-foreground">
-              Click-drag notes, or drop a chord progression onto the grid.
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent>
-            <h2 className="mb-2 text-lg font-semibold">Continue</h2>
-            <p className="text-muted-foreground">
-              Select a few bars. Fill with AI. Your notes stay; the next ones
-              arrive in amber.
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent>
-            <h2 className="mb-2 text-lg font-semibold">Hear</h2>
-            <p className="text-muted-foreground">
-              Play it in the browser, or export audio to take with you.
-            </p>
-          </CardContent>
-        </Card>
+      <div className="mt-24 grid gap-x-12 gap-y-10 md:grid-cols-3">
+        {PARTS.map(([title, body]) => (
+          <div key={title}>
+            <h2 className="font-dot text-4xl">{title}</h2>
+            <p className="mt-3 max-w-[34ch] text-lg text-neutral-600">{body}</p>
+          </div>
+        ))}
       </div>
     </section>
   );

@@ -1,94 +1,54 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { DotDisc } from "@/components/dot-disc";
 import { routes } from "@/lib/routes";
 
 const MODELS = [
   {
     name: "Prelude",
-    blurb: "The not-finished Chaconne. Play a few bars — it plays what comes next.",
-    status: "available" as const,
-    featured: true,
+    blurb: "The not-finished Chaconne. Play a few bars and it plays what comes next.",
+    available: true,
+    across: 9,
   },
   {
     name: "Chaconne",
     blurb: "Prelude, bigger. Still in the studio.",
-    status: "soon" as const,
+    available: false,
+    across: 14,
   },
   {
     name: "Canon",
     blurb: "Bigger again. Fills a gap in the middle of a phrase, not only the ending.",
-    status: "soon" as const,
+    available: false,
+    across: 20,
   },
   {
     name: "Sinfonia",
     blurb: "Bigger, and for more than piano.",
-    status: "soon" as const,
+    available: false,
+    across: 27,
   },
 ];
 
-function StatusBadge({ status }: { status: "available" | "soon" }) {
-  if (status === "available") {
-    return <Badge variant="secondary">Available</Badge>;
-  }
-  return <Badge variant="outline">Coming soon</Badge>;
-}
-
+/** Discs grow with the model. Black is out now, grey is on the way. */
 export function ModelCards() {
-  const featured = MODELS.find((m) => m.featured) ?? MODELS[0];
-  const rest = MODELS.filter((m) => m !== featured);
-
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-      <Card className="bg-primary text-primary-foreground ring-primary">
-        <CardHeader>
-          <CardTitle className="font-heading text-3xl font-bold">
-            {featured.name}
-          </CardTitle>
-          <CardAction>
-            <Badge variant="secondary">Available</Badge>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="space-y-5 text-[0.98rem] leading-relaxed opacity-90">
-          <p>{featured.blurb}</p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={routes.playground}
-              className={buttonVariants({ variant: "secondary" })}
-            >
-              Hear it
-            </Link>
-            <Link
-              href={routes.app}
-              className={buttonVariants({ variant: "ghost" })}
-            >
-              Write in clavier
-            </Link>
+    <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_1.35fr]">
+      {MODELS.map((m) => (
+        <li key={m.name} className="flex flex-col">
+          <div className="flex items-end pb-6 lg:h-64">
+            <DotDisc across={m.across} solid={m.available} />
           </div>
-        </CardContent>
-      </Card>
-      <div className="flex flex-col gap-4">
-        {rest.map((m) => (
-          <Card key={m.name}>
-            <CardHeader>
-              <CardTitle className="text-xl font-semibold">{m.name}</CardTitle>
-              <CardAction>
-                <StatusBadge status={m.status} />
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">{m.blurb}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
+          <h3 className="font-dot text-4xl">{m.name}</h3>
+          <p className="mt-2 max-w-[30ch] text-neutral-600">{m.blurb}</p>
+          {m.available ? (
+            <Link href={routes.playground} className="text-link mt-4 self-start">
+              Hear Prelude
+            </Link>
+          ) : (
+            <p className="mt-4 text-neutral-500">Coming soon</p>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
