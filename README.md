@@ -1,138 +1,215 @@
-# notelm
+<div align="center">
 
-A pop co-writer with its own synthesizer. Sketch a chord progression or melody
-on a piano roll; a Transformer continues it; everything plays through a
-polyphonic subtractive synth written from scratch as a Web Audio AudioWorklet.
+<img src="apps/web/public/logo.png" alt="Notate" width="96" />
+
+# Notate
+
+**A piano co-writer: sketch a phrase, and a Transformer writes the next bars.**
+
+[Live demo](https://notelm.onrender.com) · [Clavier](https://notelm.onrender.com/app/) · [Playground](https://notelm.onrender.com/playground/)
+
+![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-frontend-000000?logo=nextdotjs&logoColor=white)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
+</div>
+
+---
+
+## Overview
+
+Notate is an end-to-end symbolic music system. It covers the corpus pipeline, tokenization,
+model training and inference serving, plus the instrument people actually play: a
+piano-roll editor running on a polyphonic synthesizer written from scratch as a Web
+Audio `AudioWorklet`.
+
+You write a few notes, Notate continues them, and you keep the parts you like and
+ask for more. The model is a collaborator inside your editor, not a one-shot generator.
 
 ```
-sketch (piano roll) ──► FastAPI /api/continue ──► Transformer
-        ▲                                              │
-        └── accept / edit / continue again ◄── MIDI continuation
-                              │
-                    custom AudioWorklet synth ──► playback + WAV export
+ ┌──────────────┐   notes    ┌──────────────────┐   tokens   ┌───────────────┐
+ │  Piano roll  │ ─────────► │  FastAPI server  │ ─────────► │  Transformer  │
+ │  (clavier)   │            │  /api/continue   │            │  (PyTorch)    │
+ └──────▲───────┘            └──────────────────┘            └───────┬───────┘
+        │      accept · edit · continue again                       │
+        └───────────────────────── MIDI continuation ◄──────────────┘
+        │
+        ▼
+ ┌──────────────────────────┐
+ │  AudioWorklet synth      │ ──► real-time playback · WAV export
+ └──────────────────────────┘
 ```
+
+## Features
+
+- **Interactive continuation.** The model is primed on your sketch and returns a
+  continuation shown as a distinct layer. You accept it into the sketch, edit it and
+  iterate.
+- **Span infilling (Canon).** An encoder–decoder model fills a selected bar range using
+  the music on both sides of the gap.
+- **One-click generation.** The playground samples a complete phrase from scratch
+  and plays it straight away.
+- **Conditioning.** Optional EMOPIA-style emotion tokens (Q1–Q4) and General MIDI
+  instrument tokens.
+- **Custom synthesizer.** A polyphonic subtractive synth runs as an `AudioWorklet`. The
+  same DSP code renders WAV exports, so what you export matches what you hear.
+- **Score export.** Each generation can be downloaded as MIDI or MusicXML.
+- **Desktop build.** The same interface ships as an Electron app.
+
+## Models
+
+| Model | Architecture | Task | Status |
+|---|---|---|---|
+| **Prelude** | Decoder-only Transformer | Continuation and generation | Shipped (`prelude.pt`) |
+| **Etude** | Decoder-only Transformer | Continuation and generation | Shipped (`etude.pt`) |
+| **Canon** | Encoder–decoder (6 + 6 layers) | Bidirectional span infilling | Training pipeline |
+
+**Decoder:** 8 layers, d<sub>model</sub> = 512, 8 heads, FFN 2048 and rotary position
+embeddings (RoPE). That comes to about 25M parameters, small enough to serve on CPU.
+
+**Tokenization:** REMI (bar, position, pitch, velocity, duration), with optional emotion
+and instrument prefix tokens. An event-based tokenizer is also included.
+
+**Objective:** next-token cross-entropy with *musically weighted* token classes. Pitch
+and meter tokens are weighted above velocity. An auxiliary pitch-class loss is also
+applied.
 
 ## Quickstart
 
+**Requirements:** [uv](https://github.com/astral-sh/uv), Python 3.13 and Node.js 20+.
+
 ```bash
-./scripts/setup.sh --fetch-pop909 --lab   # uv + Python 3.13 + deps + POP909 + UI
-./scripts/run_lab.sh                      # build UI, serve on :8000
+git clone https://github.com/alanshen27/notate.git
+cd notate
+./scripts/setup.sh --fetch-pop909 --lab   # Python env, dependencies, POP909, UI build
+./scripts/run_lab.sh                      # serves the app on http://localhost:8000
 ```
 
-Open http://localhost:8000 for the **site**. The instrument is **clavier**
-at http://localhost:8000/app/ — the only place that runs a model.
+| Route | Description |
+|---|---|
+| `/` | Project site |
+| `/playground/` | One-click phrase generation |
+| `/app/` | **Clavier**, the full co-writing instrument |
 
-Desktop (Electron):
+To run the desktop app:
 
 ```bash
 npm run desktop
 ```
 
-More training MIDI (EMOPIA emotion clips, Pop1K7, ADL piano, ASAP scores):
+## Training
+
+Training corpora are fetched by script. None are stored in git.
 
 ```bash
-./scripts/setup.sh --fetch-extra
-# GigaMIDI is gated + huge; optional piano subset:
-#   uv pip install -e '.[data]'
-#   export HF_TOKEN=hf_...   # accept terms on the Hub first
-#   ./scripts/setup.sh --fetch-gigamidi
+./scripts/setup.sh --fetch-extra          # EMOPIA, Pop1K7, ADL piano, ASAP
+cd src
+python train.py --dataset pop --epochs 40
 ```
 
-## The co-writer
-
-- **Playground** (`/playground/`): one click, no grid. Prelude writes a phrase
-  and plays it.
-- Click notes onto the grid (or stamp a progression: I–V–vi–IV etc.).
-- **Continue with AI** primes the model on your notes and returns a
-  continuation (amber). **Accept into sketch** merges it and lets you iterate.
-- **Emotion** (Q1–Q4) is an EMOPIA-style condition. It only changes the notes
-  after you train a checkpoint that includes the extra `EMOTION_*` tokens
-  (current POP909-only weights ignore it).
-- The synthesizer is an AudioWorklet inside clavier (`apps/web/public/synth/worklet.js`). **Export WAV** uses the same DSP.
-
-## Model
-
-Decoder-only Transformer, 6×512, 8 heads, ~21M params, next-token CE on REMI
-tokens (bar, position, pitch, velocity, duration) plus optional emotion prefix.
-Shipped weights: `src/checkpoints/transformer/remi/{prelude,etude}.pt`.
-
-## Data
-
-| Name | Flag | What it is |
-|---|---|---|
-| `pop909` | `--fetch-pop909` | 909 pop piano arrangements (default) |
-| `pop1k7` | `--fetch-extra` | 1,747 pop piano transcriptions |
-| `emopia` | `--fetch-extra` | pop piano clips with Q1–Q4 emotion in the filename |
-| `adl` | `--fetch-extra` | ~11k piano MIDIs (Lakh piano family + scrapes) |
-| `asap` | `--fetch-extra` | aligned classical piano scores |
-| `maestro` / `maestro_full` | `--fetch-maestro` | MAESTRO performances (2004 / all years) |
-| `gigamidi` | `--fetch-gigamidi` | piano-ish GigaMIDI pull (gated, CC BY-NC; skip for a public app) |
-| `giantmidi` | `--fetch-ccby` | GiantMIDI-Piano (~10k classical transcriptions, CC BY) |
-| `atepp` | `--fetch-ccby` | ATEPP (~11k expressive piano performances) |
-| `pdmx` | `--fetch-ccby` | PDMX public-domain scores, all instruments (MIDI only; cap 40k) |
-| `pop` | union | pop909 + pop1k7 + emopia |
-| `pretrain` | union | maestro_full + adl + asap + piano CC-BY sets |
-| `instruments` | union | PDMX + piano corpora (canon pretrain, all insts) |
-| `piano` | union | piano-only mix (canon finetune) |
-| `canon` | union | instruments mix (single-run fallback) |
-| `all` | union | everything present on disk |
-
-Split is by **file path** (90/10). Emotion tokens are inferred from EMOPIA-style
-`Q1_…` names. Instrument tokens (`INST_piano`, …) are inferred from GM programs
-in the MIDI. Clavier sends `INST_piano`.
-
-Canon trains in two stages: `--dataset instruments` then `--dataset piano`.
+A typical recipe is to pretrain on a large piano corpus and then fine-tune on pop:
 
 ```bash
-cd src && python train.py --dataset pop --epochs 40
 python train.py --dataset pretrain --epochs 20
 python train.py --dataset pop --epochs 30 --lr 1e-4 \
   --weights checkpoints/transformer/remi/prelude.pt --start-epoch 0
 ```
 
-## Cloud (RunPod)
+Canon trains in two stages: first `--dataset instruments`, then `--dataset piano`.
+
+<details>
+<summary><b>Datasets</b></summary>
+
+| Name | Flag | Contents |
+|---|---|---|
+| `pop909` | `--fetch-pop909` | 909 pop piano arrangements (default) |
+| `pop1k7` | `--fetch-extra` | 1,747 pop piano transcriptions |
+| `emopia` | `--fetch-extra` | Pop piano clips labelled with Q1–Q4 emotion |
+| `adl` | `--fetch-extra` | ~11k piano MIDI files |
+| `asap` | `--fetch-extra` | Aligned classical piano scores |
+| `maestro` / `maestro_full` | `--fetch-maestro` | MAESTRO performances |
+| `giantmidi` | `--fetch-ccby` | GiantMIDI-Piano (~10k classical transcriptions, CC BY) |
+| `atepp` | `--fetch-ccby` | ATEPP (~11k expressive piano performances) |
+| `pdmx` | `--fetch-ccby` | PDMX public-domain scores, all instruments |
+| `gigamidi` | `--fetch-gigamidi` | GigaMIDI piano subset (gated, CC BY-NC) |
+
+**Composite sets:**
+
+| Set | Composition |
+|---|---|
+| `pop` | pop909 + pop1k7 + emopia |
+| `pretrain` | maestro_full + adl + asap + CC BY piano sets |
+| `instruments` | PDMX + piano corpora (all instruments) |
+| `piano` | Piano-only mix |
+| `all` | Every dataset present on disk |
+
+Splits are 90/10 and made by file path. Emotion labels are read from EMOPIA file names,
+and instrument tokens come from General MIDI program numbers.
+
+</details>
+
+<details>
+<summary><b>Cloud training (RunPod)</b></summary>
 
 ```bash
 python3 scripts/runpod_train.py check
-python3 scripts/runpod_train.py train --recipe pop --epochs 40
-# or: --recipe pretrain-finetune
-python3 scripts/runpod_train.py fetch-gigamidi   # 50k piano-ish GigaMIDI for canon
+python3 scripts/runpod_train.py train --recipe pop --epochs 40   # or --recipe pretrain-finetune
 python3 scripts/runpod_train.py monitor --budget 200 --max-hours 48
-python3 scripts/runpod_train.py terminate   # you stop billing
+python3 scripts/runpod_train.py terminate
 ```
 
-## Cloud (Render)
+Copy `.env.example` to `.env` and set `RUNPOD_API_KEY`. The optional SMTP settings
+send email notifications when training finishes.
 
-Inference only — Render has no GPU. The ~21M Transformer fits in RAM and
-runs on CPU. Dashboard: New → Blueprint (`render.yaml`), or sync the Blueprint
-if `notelm` already exists.
-
-Two services:
-
-| Service | Image | Plan | What it does |
-|---|---|---|---|
-| `notelm` | `Dockerfile` | starter | Next static site; proxies `/api` to the API |
-| `notelm-api` | `Dockerfile.api` | `4c-8g` | FastAPI + PyTorch CPU. Free 512 MB will OOM. |
-
-Public URL stays https://notelm.onrender.com. The browser still calls `/api/...`
-on that host; the site container forwards those requests to
-https://notelm-api.onrender.com.
-
-Shipped checkpoints are `prelude.pt` and `etude.pt` (REMI).
+</details>
 
 ## API
 
-- `POST /api/continue` — `{notes, emotion?}` → continuation. Co-writer.
-- `POST /api/generate` — sampling from scratch (playground) or optional seed MIDI.
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Health check |
+| `GET` | `/api/checkpoints` | List available checkpoints |
+| `POST` | `/api/continue` | Continue a sketch, given `{ notes, emotion? }` |
+| `POST` | `/api/generate` | Generate from scratch or from a seed MIDI file |
+| `POST` | `/api/fill` | Infill a bar range (Canon checkpoints only) |
+| `GET` | `/api/runs/{id}/generated.midi` | Download a generation as MIDI |
+| `GET` | `/api/runs/{id}/score.musicxml` | Download a generation as MusicXML |
 
-## Layout
+## Deployment
+
+Notate runs on [Render](https://render.com) as two services, defined in
+[`render.yaml`](render.yaml):
+
+| Service | Image | Role |
+|---|---|---|
+| `notelm` | `Dockerfile` | Next.js static site; reverse-proxies `/api` |
+| `notelm-api` | `Dockerfile.api` | FastAPI and PyTorch CPU inference |
+
+Training runs on GPU (RunPod) and inference runs on CPU. The API needs about
+8 GB of RAM; a 512 MB instance runs out of memory loading PyTorch.
+
+## Project structure
 
 ```
-apps/web                  site + playground + clavier
-apps/afterbar             clavier (legacy vite app)
-src/train.py              Transformer training
-src/api.py                FastAPI — site + /app + /api
-src/models/transformer.py
-src/utils/data.py         corpus registry
-scripts/fetch_datasets.py extra MIDI downloads
+notate/
+├── apps/
+│   ├── web/              Next.js site, playground and clavier (+ Electron shell)
+│   └── afterbar/         Legacy Vite prototype of clavier
+├── src/
+│   ├── api.py            FastAPI inference server
+│   ├── train.py          Training entry point
+│   ├── inference.py      Sampling
+│   ├── models/           Transformer (decoder) and Canon (encoder–decoder)
+│   └── utils/            Tokenizers, corpus registry, losses, MIDI utilities
+├── scripts/              Setup, dataset fetching, training and cloud tooling
+├── deploy/               Production web server
+└── render.yaml           Render deployment blueprint
 ```
+
+## License
+
+Released under the [MIT License](LICENSE). Datasets keep their own licenses. Check
+each one before redistributing models trained on it. GigaMIDI, for example, is
+non-commercial.

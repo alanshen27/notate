@@ -29,5 +29,5 @@ apps/web/out/
 .next/
 ui/node_modules/
 ui/dist/
-.DS_STORE
+.DS_Store
 .python-version
