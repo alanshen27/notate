@@ -1,94 +1,209 @@
+"use client";
+
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useEffect, useRef } from "react";
+import { STEP_SECONDS } from "@/components/landing/phrase-data";
+import { MODELS } from "@/lib/models";
 import { routes } from "@/lib/routes";
+import { usePhrasePlayer } from "@/lib/use-phrase-player";
 
-const MODELS = [
-  {
-    name: "Prelude",
-    blurb: "The not-finished Chaconne. Play a few bars — it plays what comes next.",
-    status: "available" as const,
-    featured: true,
-  },
-  {
-    name: "Chaconne",
-    blurb: "Prelude, bigger. Still in the studio.",
-    status: "soon" as const,
-  },
-  {
-    name: "Canon",
-    blurb: "Bigger again. Fills a gap in the middle of a phrase, not only the ending.",
-    status: "soon" as const,
-  },
-  {
-    name: "Sinfonia",
-    blurb: "Bigger, and for more than piano.",
-    status: "soon" as const,
-  },
-];
+const PITCH = 9;
+const REACH = 1.36;
 
-function StatusBadge({ status }: { status: "available" | "soon" }) {
-  if (status === "available") {
-    return <Badge variant="secondary">Available</Badge>;
+type Dab = { x: number; y: number; d: number; r: number; turn: number; color: string; lit: string };
+
+const PAINT = ["#14465a", "#34709a", "#6a7fcf", "#a08fd9", "#e58aa6"];
+/** The same paint, thinned with white, for models that are not out yet. */
+const THINNED = ["#c3d3dc", "#c9d8e6", "#d6dcf3", "#e4dff5", "#f8dfe6"];
+
+const DISCS = MODELS.map((m) => {
+  const R = m.across / 2;
+  const palette = m.available ? PAINT : THINNED;
+  const span = Math.ceil(R * REACH);
+  const dabs: Dab[] = [];
+  for (let j = -Math.ceil(span / 0.866); j <= Math.ceil(span / 0.866); j++) {
+    for (let i = -span - 1; i <= span; i++) {
+      const x = i + (j % 2 ? 0.5 : 0);
+      const y = j * 0.866;
+      const d = Math.hypot(x, y) / R;
+      if (d > REACH) continue;
+      const grain = Math.abs(Math.sin(i * 12.99 + j * 78.23) * 43758.5) % 1;
+      const shade = Math.max(0, Math.min(4, Math.floor((0.5 - y / R / 2.4 + (grain - 0.5) * 0.55) * 5)));
+      dabs.push({
+        x: x + (grain - 0.5) * 0.7,
+        y: y + (((grain * 7) % 1) - 0.5) * 0.7,
+        d,
+        r: d > 1 ? 0 : 0.62 * Math.min(1, (1 - d) * 3 + 0.4),
+        turn: Math.atan2(y, x) + Math.PI / 2 + (grain - 0.5) * 0.9,
+        color: palette[shade],
+        lit: PAINT[shade],
+      });
+    }
   }
-  return <Badge variant="outline">Coming soon</Badge>;
+  return {
+    dabs,
+    size: m.across * REACH * PITCH,
+    hits: m.hits.map((h) => ({ time: h.step * STEP_SECONDS, force: h.force })),
+  };
+});
+
+/** `time` is seconds into the phrase, or null for a disc at rest. */
+function drawDisc(canvas: HTMLCanvasElement, index: number, time: number | null, gain: number) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const { dabs, size, hits } = DISCS[index];
+  const { available, across, loop } = MODELS[index];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const px = Math.round(size * dpr);
+  if (canvas.width !== px) canvas.width = canvas.height = px;
+  const unit = px / (across * REACH);
+  ctx.setTransform(unit, 0, 0, unit, px / 2, px / 2);
+  ctx.clearRect(-size, -size, size * 2, size * 2);
+
+  const live = [];
+  if (time !== null) {
+    for (const h of hits) {
+      const age = (((time - h.time) % loop) + loop) % loop;
+      if (age >= 0 && age < 1.3) live.push({ age, force: h.force * gain });
+    }
+  }
+  for (const dab of dabs) {
+    let wave = 0;
+    let kick = 0;
+    for (const { age, force } of live) {
+      const front = (dab.d - age * 1.25) * 6;
+      wave += force * Math.exp(-front * front) * Math.exp(-age * 1.7);
+      kick += force * Math.exp(-age * 6) * Math.max(0, 1 - dab.d);
+    }
+    const lift = Math.min(1, wave + kick * 0.7);
+    // Outside the disc only the passing ring is visible.
+    const r = dab.d > 1 ? 0.5 * lift : dab.r * (1 - 0.14 * gain * (1 - lift)) + 0.16 * lift;
+    if (r < 0.04) continue;
+    ctx.globalAlpha = dab.d > 1 ? lift : 0.9;
+    ctx.fillStyle = dab.color;
+    ctx.beginPath();
+    ctx.ellipse(dab.x, dab.y, r * (1.35 + 0.7 * lift), r * 0.62, dab.turn, 0, Math.PI * 2);
+    ctx.fill();
+    if (lift > 0.1) {
+      ctx.globalAlpha = lift * 0.9;
+      ctx.fillStyle = available ? "#f6b7c4" : dab.lit;
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
+/** Full colour is out now, thinned paint is on the way. Each disc has its own beat. */
 export function ModelCards() {
-  const featured = MODELS.find((m) => m.featured) ?? MODELS[0];
-  const rest = MODELS.filter((m) => m !== featured);
+  const listRef = useRef<HTMLUListElement>(null);
+  const wakeRef = useRef<() => void>(() => {});
+  const { playing, error, toggle, startedRef } = usePhrasePlayer(() => wakeRef.current());
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const canvases = [...list.querySelectorAll("canvas")];
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const origin = performance.now();
+    let raf = 0;
+    let visible = false;
+    let gain = 0.45;
+
+    const frame = (now: number) => {
+      raf = 0;
+      const started = startedRef.current;
+      const sounding = started !== null;
+      // Silent, the discs keep a quieter version of the same beat.
+      gain += ((sounding ? 1 : 0.45) - gain) * 0.12;
+      const time = sounding
+        ? (now - started) / 1000
+        : still.matches
+          ? null
+          : (now - origin) / 1000;
+      canvases.forEach((c, i) => {
+        const loud = MODELS[i].available ? gain : 0.9;
+        drawDisc(c, i, time, loud);
+      });
+      if (visible && time !== null) wake();
+    };
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    wakeRef.current = wake;
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) wake();
+    });
+    seen.observe(list);
+    still.addEventListener("change", wake);
+    wake();
+    return () => {
+      cancelAnimationFrame(raf);
+      seen.disconnect();
+      still.removeEventListener("change", wake);
+    };
+  }, [startedRef]);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-      <Card className="bg-primary text-primary-foreground ring-primary">
-        <CardHeader>
-          <CardTitle className="font-heading text-3xl font-bold">
-            {featured.name}
-          </CardTitle>
-          <CardAction>
-            <Badge variant="secondary">Available</Badge>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="space-y-5 text-[0.98rem] leading-relaxed opacity-90">
-          <p>{featured.blurb}</p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={routes.playground}
-              className={buttonVariants({ variant: "secondary" })}
-            >
-              Hear it
-            </Link>
-            <Link
-              href={routes.app}
-              className={buttonVariants({ variant: "ghost" })}
-            >
-              Write in clavier
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-      <div className="flex flex-col gap-4">
-        {rest.map((m) => (
-          <Card key={m.name}>
-            <CardHeader>
-              <CardTitle className="text-xl font-semibold">{m.name}</CardTitle>
-              <CardAction>
-                <StatusBadge status={m.status} />
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">{m.blurb}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
+    <>
+      <p className="max-w-[52ch] text-lg text-neutral-600">
+        Press Prelude to hear it. The others keep a beat of their own while we build them.
+      </p>
+      <ul
+        ref={listRef}
+        className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 min-[56rem]:grid-cols-[repeat(auto-fit,minmax(11.5rem,auto))]"
+      >
+        {MODELS.map((m, i) => {
+          const disc = (
+            <canvas
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-1/2 max-w-none -translate-1/2"
+              style={{ width: DISCS[i].size, height: DISCS[i].size }}
+            />
+          );
+          const box = { width: m.across * PITCH, height: m.across * PITCH };
+          return (
+            <li key={m.name} className="flex flex-col">
+              <div className="flex items-end pt-8 pb-10 sm:h-80">
+                {m.available ? (
+                  <button
+                    type="button"
+                    onClick={toggle}
+                    aria-label={playing ? "Stop Prelude" : "Play Prelude"}
+                    className="relative cursor-pointer rounded-full transition-[scale] duration-150 outline-none hover:scale-108 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-8 active:scale-95"
+                    style={box}
+                  >
+                    {disc}
+                  </button>
+                ) : (
+                  <div className="relative" style={box}>
+                    {disc}
+                  </div>
+                )}
+              </div>
+              <h3 className="font-display text-4xl">{m.name}</h3>
+              <p className="mt-2 max-w-[30ch] text-neutral-600">{m.blurb}</p>
+              {m.available ? (
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <button type="button" onClick={toggle} className="pill pill-sm pill-ink">
+                    {playing ? "Stop" : "Play Prelude"}
+                  </button>
+                  <Link href={routes.playground} className="text-link">
+                    Try it
+                  </Link>
+                </div>
+              ) : (
+                <p className="mt-4 text-neutral-500">In development</p>
+              )}
+              {m.available && error && (
+                <p role="alert" className="mt-3 text-destructive">
+                  {error}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

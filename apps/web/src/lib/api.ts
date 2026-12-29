@@ -32,15 +32,10 @@ export async function continueNotes(payload: {
   range_start?: number;
   range_end?: number;
 }) {
-  const r = await fetch(apiUrl("/api/continue"), {
-    method: "POST",
+  const r = await post("/api/continue", () => ({
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
-  });
-  if (!r.ok) {
-    const err = await r.json().catch(() => ({ detail: r.statusText }));
-    throw new Error(err.detail || r.statusText);
-  }
+  }));
   return r.json() as Promise<{
     notes: SynthNote[];
     checkpoint?: string;
@@ -64,17 +59,31 @@ function readError(err: unknown, fallback: string) {
   return fallback;
 }
 
-function generateEndpoints() {
-  const urls = [apiUrl("/api/generate")];
-  const baked = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
-  if (baked) urls.push(`${baked}/api/generate`);
+/** Same origin first, then the hosted model for static deployments. */
+function endpoints(path: string) {
+  const urls = [apiUrl(path)];
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     if (host !== "localhost" && host !== "127.0.0.1") {
-      urls.push("https://notelm-api.onrender.com/api/generate");
+      urls.push(`https://notelm-api.onrender.com${path}`);
     }
   }
-  return [...new Set(urls.filter(Boolean))];
+  return [...new Set(urls)];
+}
+
+async function post(path: string, init: () => RequestInit): Promise<Response> {
+  let last = "The model could not be reached.";
+  for (const url of endpoints(path)) {
+    try {
+      const r = await fetch(url, { method: "POST", ...init() });
+      if (r.ok) return r;
+      const err = await r.json().catch(() => null);
+      last = readError(err, r.statusText || last);
+    } catch (err) {
+      last = err instanceof Error ? err.message : last;
+    }
+  }
+  throw new Error(last);
 }
 
 export async function generatePhrase(payload?: {
@@ -96,24 +105,11 @@ export async function generatePhrase(payload?: {
     return fd;
   };
 
-  let last = "Could not generate.";
-  for (const url of generateEndpoints()) {
-    try {
-      const r = await fetch(url, { method: "POST", body: form() });
-      if (!r.ok) {
-        const err = await r.json().catch(() => ({ detail: r.statusText }));
-        last = readError(err, r.statusText);
-        continue;
-      }
-      return r.json() as Promise<{
-        notes: SynthNote[];
-        midi_url?: string;
-        model?: string;
-        emotion?: string;
-      }>;
-    } catch (err) {
-      last = err instanceof Error ? err.message : last;
-    }
-  }
-  throw new Error(last);
+  const r = await post("/api/generate", () => ({ body: form() }));
+  return r.json() as Promise<{
+    notes: SynthNote[];
+    midi_url?: string;
+    model?: string;
+    emotion?: string;
+  }>;
 }

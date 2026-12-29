@@ -3,51 +3,53 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
-  sm: "size-8",
-  md: "size-10",
-  lg: "size-14",
-  hero: "size-40 sm:size-48",
+  sm: "size-6",
+  md: "size-8",
+  lg: "size-12",
 } as const;
 
+// x, y, radius. app/icon.svg is the same idea with nine dots, for small sizes.
+const DOTS = [
+  [15.81, 3.35, 2.6],
+  [11.61, 7.54, 2.66],
+  [7.42, 11.74, 1.73],
+  [3.23, 15.93, 1.11],
+  [20.0, 7.54, 1.73],
+  [15.81, 11.74, 2.66],
+  [11.61, 15.93, 2.6],
+  [7.42, 20.12, 1.63],
+  [24.19, 11.74, 1.12],
+  [20.0, 15.93, 1.82],
+  [15.81, 20.12, 2.71],
+  [11.61, 24.31, 2.54],
+  [28.38, 15.93, 1.49],
+  [24.19, 20.12, 1.14],
+  [20.0, 24.31, 1.92],
+  [15.81, 28.5, 2.75],
+];
+
+/** Drift: a wave passing through a diamond of dots. One colour, so it works anywhere. */
+export function Mark({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 32 32" fill="currentColor" className={className}>
+      {DOTS.map(([x, y, r]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r={r} />
+      ))}
+    </svg>
+  );
+}
+
 export function Logo({
-  wordmark = true,
   href = routes.home,
-  label = "notate",
   size = "md",
-  glow = false,
 }: {
-  wordmark?: boolean;
   href?: string;
-  label?: string;
   size?: keyof typeof SIZES;
-  glow?: boolean;
 }) {
   return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-3 text-foreground no-underline hover:opacity-80"
-      aria-label={`${label} home`}
-    >
-      <span className={cn("relative inline-flex shrink-0", SIZES[size])}>
-        {glow && (
-          <span
-            aria-hidden
-            className="absolute inset-[-28%] rounded-full bg-[radial-gradient(circle,oklch(0.2_0_0/0.14),transparent_68%)] blur-md"
-          />
-        )}
-        <img
-          src="/logo.png?v=7"
-          alt=""
-          width={size === "hero" ? 192 : 40}
-          height={size === "hero" ? 192 : 40}
-          className="relative size-full object-contain"
-        />
-      </span>
-      {wordmark && (
-        <span className="text-[1.35rem] font-bold leading-none tracking-[-0.06em]">
-          {label}
-        </span>
-      )}
+    <Link href={href} className="inline-flex items-center gap-2.5" aria-label="notate home">
+      <Mark className={cn("shrink-0", SIZES[size])} />
+      <span className="text-[1.35rem] leading-none font-semibold tracking-[-0.045em]">notate</span>
     </Link>
   );
 }

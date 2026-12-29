@@ -3,7 +3,7 @@ import { Playground } from "@/components/playground";
 
 export const metadata: Metadata = {
   title: "Playground",
-  description: "One click. A new piano phrase.",
+  description: "Give Prelude a few notes and hear what it writes next.",
 };
 
 export default function PlaygroundPage() {
