@@ -3,18 +3,32 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
-  sm: "size-7",
-  md: "size-9",
+  sm: "size-6",
+  md: "size-8",
   lg: "size-12",
 } as const;
 
-/** Two notes, then the predicted one. Same drawing as app/icon.svg. */
+// x, y, radius. Same drawing as app/icon.svg.
+const DOTS = [
+  [9.19, 4.62, 2.84],
+  [15.5, 4.62, 2.84],
+  [21.8, 4.62, 2.84],
+  [28.1, 4.62, 2.84],
+  [9.19, 10.93, 2.84],
+  [28.1, 10.93, 2.84],
+  [9.19, 17.23, 2.84],
+  [28.1, 17.23, 2.84],
+  [6.55, 24.67, 5.55],
+  [25.45, 24.67, 5.55],
+];
+
+/** Two beamed notes in ten dots, which also make an "n". One colour, so it works anywhere. */
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 32 32" className={className}>
-      <circle cx={5} cy={23.5} r={4} fill="currentColor" />
-      <circle cx={14} cy={17.5} r={5} fill="currentColor" />
-      <circle cx={25} cy={10.5} r={6.5} fill="#e5261f" />
+    <svg aria-hidden viewBox="0 0 32 32" fill="currentColor" className={className}>
+      {DOTS.map(([x, y, r]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r={r} />
+      ))}
     </svg>
   );
 }

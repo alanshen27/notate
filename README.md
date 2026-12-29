@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="apps/web/public/logo.png" alt="Notate" width="96" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/logo-dark.png" />
+  <img src="apps/web/public/logo.png" alt="Notate" width="96" />
+</picture>
 
 # Notate
 

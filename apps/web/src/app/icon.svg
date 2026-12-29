@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <circle cx="5" cy="23.5" r="4"/>
-  <circle cx="14" cy="17.5" r="5"/>
-  <circle cx="25" cy="10.5" r="6.5" fill="#e5261f"/>
+  <style>@media (prefers-color-scheme: dark) { circle { fill: #fff } }</style>
+  <circle cx="9.19" cy="4.62" r="2.84"/>
+  <circle cx="15.5" cy="4.62" r="2.84"/>
+  <circle cx="21.8" cy="4.62" r="2.84"/>
+  <circle cx="28.1" cy="4.62" r="2.84"/>
+  <circle cx="9.19" cy="10.93" r="2.84"/>
+  <circle cx="28.1" cy="10.93" r="2.84"/>
+  <circle cx="9.19" cy="17.23" r="2.84"/>
+  <circle cx="28.1" cy="17.23" r="2.84"/>
+  <circle cx="6.55" cy="24.67" r="5.55"/>
+  <circle cx="25.45" cy="24.67" r="5.55"/>
 </svg>
